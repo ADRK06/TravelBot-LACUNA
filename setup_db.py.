@@ -1,0 +1,96 @@
+from database import get_db_connection
+
+def setup_all_india_database():
+    conn = get_db_connection(use_database=False)
+    cursor = conn.cursor()
+    cursor.execute("CREATE DATABASE IF NOT EXISTS TravelBot")
+    cursor.execute("USE TravelBot")
+    
+    # Clean slate: Drop tables first
+    cursor.execute("DROP TABLE IF EXISTS hotels")
+    cursor.execute("DROP TABLE IF EXISTS Places")
+    
+    # 1. Create Places table
+    cursor.execute("""
+        CREATE TABLE Places (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            category VARCHAR(100),
+            region VARCHAR(100),
+            age_restriction VARCHAR(50)
+        )
+    """)
+    
+    # 2. Insert all 100 places
+    places_data = [
+        ('Manali', 'Adventure', 'Himachal Pradesh', 'None'), ('Rishikesh', 'Adventure', 'Uttarakhand', 'None'),
+        ('Leh', 'Adventure', 'Ladakh', 'None'), ('Andaman Islands', 'Adventure', 'Andaman', 'None'),
+        ('Jim Corbett National Park', 'Adventure', 'Uttarakhand', 'None'), ('Ranthambore', 'Adventure', 'Rajasthan', 'None'),
+        ('Gulmarg', 'Adventure', 'Jammu & Kashmir', 'None'), ('Bir Billing', 'Adventure', 'Himachal Pradesh', 'None'),
+        ('Spiti Valley', 'Adventure', 'Himachal Pradesh', 'None'), ('Kaziranga National Park', 'Adventure', 'Assam', 'None'),
+        ('Auli', 'Adventure', 'Uttarakhand', 'None'), ('Bandhavgarh National Park', 'Adventure', 'Madhya Pradesh', 'None'),
+        ('Dandeli', 'Adventure', 'Karnataka', 'None'), ('Tawang', 'Adventure', 'Arunachal Pradesh', 'None'),
+        ('Zanskar Valley', 'Adventure', 'Ladakh', 'None'), ('Cherrapunji', 'Adventure', 'Meghalaya', 'None'),
+        ('Gir National Park', 'Adventure', 'Gujarat', 'None'), ('Kolad', 'Adventure', 'Maharashtra', 'None'),
+        ('Periyar National Park', 'Adventure', 'Kerala', 'None'), ('Roopkund', 'Adventure', 'Uttarakhand', 'None'),
+        ('Taj Mahal', 'Spiritual & Heritage', 'Uttar Pradesh', 'None'), ('Varanasi', 'Spiritual & Heritage', 'Uttar Pradesh', 'None'),
+        ('Golden Temple', 'Spiritual & Heritage', 'Punjab', 'None'), ('Jaipur', 'Spiritual & Heritage', 'Rajasthan', 'None'),
+        ('Hampi', 'Spiritual & Heritage', 'Karnataka', 'None'), ('Khajuraho', 'Spiritual & Heritage', 'Madhya Pradesh', 'None'),
+        ('Bodh Gaya', 'Spiritual & Heritage', 'Bihar', 'None'), ('Ajanta & Ellora Caves', 'Spiritual & Heritage', 'Maharashtra', 'None'),
+        ('Madurai', 'Spiritual & Heritage', 'Tamil Nadu', 'None'), ('Mysore', 'Spiritual & Heritage', 'Karnataka', 'None'),
+        ('Konark Sun Temple', 'Spiritual & Heritage', 'Odisha', 'None'), ('Sanchi Stupa', 'Spiritual & Heritage', 'Madhya Pradesh', 'None'),
+        ('Fatehpur Sikri', 'Spiritual & Heritage', 'Uttar Pradesh', 'None'), ('Mahabalipuram', 'Spiritual & Heritage', 'Tamil Nadu', 'None'),
+        ('Jodhpur', 'Spiritual & Heritage', 'Rajasthan', 'None'), ('Somnath Temple', 'Spiritual & Heritage', 'Gujarat', 'None'),
+        ('Gwalior Fort', 'Spiritual & Heritage', 'Madhya Pradesh', 'None'), ('Victoria Memorial', 'Spiritual & Heritage', 'West Bengal', 'None'),
+        ('Tirupati', 'Spiritual & Heritage', 'Andhra Pradesh', 'None'), ('Kedarnath', 'Spiritual & Heritage', 'Uttarakhand', 'None'),
+        ('Munnar', 'Hill Stations', 'Kerala', 'None'), ('Darjeeling', 'Hill Stations', 'West Bengal', 'None'),
+        ('Ooty', 'Hill Stations', 'Tamil Nadu', 'None'), ('Shimla', 'Hill Stations', 'Himachal Pradesh', 'None'),
+        ('Nainital', 'Hill Stations', 'Uttarakhand', 'None'), ('Kodaikanal', 'Hill Stations', 'Tamil Nadu', 'None'),
+        ('Mussoorie', 'Hill Stations', 'Uttarakhand', 'None'), ('Coorg', 'Hill Stations', 'Karnataka', 'None'),
+        ('Wayanad', 'Hill Stations', 'Kerala', 'None'), ('Srinagar', 'Hill Stations', 'Jammu & Kashmir', 'None'),
+        ('Mahabaleshwar', 'Hill Stations', 'Maharashtra', 'None'), ('Chikmagalur', 'Hill Stations', 'Karnataka', 'None'),
+        ('Gangtok', 'Hill Stations', 'Sikkim', 'None'), ('Mount Abu', 'Hill Stations', 'Rajasthan', 'None'),
+        ('Dalhousie', 'Hill Stations', 'Himachal Pradesh', 'None'), ('Pahalgam', 'Hill Stations', 'Jammu & Kashmir', 'None'),
+        ('Lansdowne', 'Hill Stations', 'Uttarakhand', 'None'), ('Ziro Valley', 'Hill Stations', 'Arunachal Pradesh', 'None'),
+        ('Coonoor', 'Hill Stations', 'Tamil Nadu', 'None'), ('Khajjiar', 'Hill Stations', 'Himachal Pradesh', 'None'),
+        ('Goa', 'Beaches', 'Goa', 'None'), ('Alleppey', 'Beaches', 'Kerala', 'None'),
+        ('Gokarna', 'Beaches', 'Karnataka', 'None'), ('Varkala', 'Beaches', 'Kerala', 'None'),
+        ('Pondicherry', 'Beaches', 'Puducherry', 'None'), ('Havelock Island', 'Beaches', 'Andaman', 'None'),
+        ('Puri', 'Beaches', 'Odisha', 'None'), ('Tarkarli', 'Beaches', 'Maharashtra', 'None'),
+        ('Lakshadweep Islands', 'Beaches', 'Lakshadweep', 'None'), ('Kovalam', 'Beaches', 'Kerala', 'None'),
+        ('Kashid Beach', 'Beaches', 'Maharashtra', 'None'), ('Diu', 'Beaches', 'Daman & Diu', 'None'),
+        ('Malvan', 'Beaches', 'Maharashtra', 'None'), ('Marari Beach', 'Beaches', 'Kerala', 'None'),
+        ('Neil Island', 'Beaches', 'Andaman', 'None'), ('Karwar', 'Beaches', 'Karnataka', 'None'),
+        ('Ganpatipule', 'Beaches', 'Maharashtra', 'None'), ('Kanyakumari', 'Beaches', 'Tamil Nadu', 'None'),
+        ('Udupi', 'Beaches', 'Karnataka', 'None'), ('Muzhappilangad', 'Beaches', 'Kerala', 'None'),
+        ('Rann of Kutch', 'Offbeat', 'Gujarat', 'None'), ('Jaisalmer', 'Offbeat', 'Rajasthan', 'None'),
+        ('Majuli', 'Offbeat', 'Assam', 'None'), ('Dholavira', 'Offbeat', 'Gujarat', 'None'),
+        ('Hogenakkal Falls', 'Offbeat', 'Tamil Nadu', 'None'), ('Loktak Lake', 'Offbeat', 'Manipur', 'None'),
+        ('Bhimbetka', 'Offbeat', 'Madhya Pradesh', 'None'), ('Valley of Flowers', 'Offbeat', 'Uttarakhand', 'None'),
+        ('Dhanushkodi', 'Offbeat', 'Tamil Nadu', 'None'), ('Chitrakote Falls', 'Offbeat', 'Chhattisgarh', 'None'),
+        ('Udaipur', 'Offbeat', 'Rajasthan', 'None'), ('Halebidu & Belur', 'Offbeat', 'Karnataka', 'None'),
+        ('Lonar Lake', 'Offbeat', 'Maharashtra', 'None'), ('Dawki River', 'Offbeat', 'Meghalaya', 'None'),
+        ('Kumbhalgarh', 'Offbeat', 'Rajasthan', 'None'), ('Gandikota', 'Offbeat', 'Andhra Pradesh', 'None'),
+        ('Auroville', 'Offbeat', 'Tamil Nadu', 'None'), ('Chettinad', 'Offbeat', 'Tamil Nadu', 'None'),
+        ('Orchha', 'Offbeat', 'Madhya Pradesh', 'None'), ('Nubra Valley', 'Offbeat', 'Ladakh', 'None')
+    ]
+    cursor.executemany("INSERT INTO Places (name, category, region, age_restriction) VALUES (%s, %s, %s, %s)", places_data)
+    
+    # 3. Create hotels table
+    cursor.execute("""
+        CREATE TABLE hotels (
+            place_id INT NOT NULL,
+            name VARCHAR(255) NOT NULL,
+            cost_per_night DECIMAL(10, 2) NOT NULL,
+            rating DECIMAL(3, 2),
+            FOREIGN KEY (place_id) REFERENCES Places(id) ON DELETE CASCADE
+        )
+    """)
+    
+    conn.commit()
+    cursor.close()
+    conn.close()
+    print("Database setup finished successfully with 100 places!")
+
+if __name__ == "__main__":
+    setup_all_india_database()
