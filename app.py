@@ -45,12 +45,12 @@ def chat():
     user_input = request.json.get("message", "").strip()
     
     if user_input.lower() in ["hello", "hi", "hey"]:
-        return jsonify({"reply": "Hello! I'm Lacuna. You can ask me about a place (e.g., 'Ooty') or a category (e.g., 'Hill Stations')!"})
+        return jsonify({"reply": "Hello! I'm <b>Lacuna</b>. You can ask me about a place (e.g., 'Ooty') or a category (e.g., 'Hill Stations')!"})
     
     all_places = get_all_places()
     all_categories = get_all_categories()
     
-    # 1. PRIORITY: Match Place First (Strict threshold of 80%)
+    # 1. PRIORITY: Match Place
     match_place = process.extractOne(user_input, all_places)
     if match_place and match_place[1] >= 80:
         d = fetch_place_details(match_place[0])
@@ -79,13 +79,12 @@ def chat():
         conn.close()
         return jsonify({"reply": f"Found these in <b>{best_cat}</b>: {', '.join(places)}. Which one would you like more info on?"})
     
-    # 3. FALLBACK: Show all categories
+    # 3. FALLBACK
     all_cat_list = ", ".join(all_categories)
     return jsonify({
         "reply": (
             f"I couldn't find a match for '{user_input}'. "
-            f"Here are the categories you can explore: <b>{all_cat_list}</b>. "
-            f"Or you can type the name of a specific place!"
+            f"Here are the categories you can explore: <b>{all_cat_list}</b>."
         )
     })
 
